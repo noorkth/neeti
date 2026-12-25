@@ -1,31 +1,32 @@
 {
   "name": "neeti",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "node scripts/generate-sitemap.js && vite build",
-    "sitemap": "node scripts/generate-sitemap.js",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "oxlint app components data lib",
+    "test:assessment": "node --test lib/assessment.test.js",
+    "test": "npm run test:assessment"
   },
   "dependencies": {
+    "gray-matter": "^4.0.3",
     "lucide-react": "^1.26.0",
+    "next": "^15.3.0",
+    "next-mdx-remote": "^5.0.0",
     "nodemailer": "^9.0.3",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-hook-form": "^7.83.0",
-    "react-router": "^8.3.0",
-    "react-router-dom": "^7.18.2"
+    "react-hook-form": "^7.83.0"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/react": "^19.2.17",
     "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.3",
     "oxlint": "^1.71.0",
-    "tailwindcss": "^4.3.3",
-    "vite": "^8.1.1"
+    "postcss": "^8.5.3",
+    "tailwindcss": "^4.3.3"
   }
 }
