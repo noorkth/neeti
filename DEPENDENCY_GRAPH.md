@@ -1,7 +1,7 @@
 # Neeti Nutrition — Project Dependency Graph
 
 > Updated: 2026-12-25  
-> Stack: Next.js 15 (App Router) · React 19 · Tailwind CSS v4 · MDX · Vercel
+> Stack: Next.js 15 (App Router) · React 19 · Tailwind CSS v4 · MDX v6 · Vercel
 
 ---
 
@@ -24,7 +24,8 @@ graph TD
     BLOG_IDX["📄 app/blog/page.jsx\n(/blog)"]
     BLOG_SLUG["📄 app/blog/[slug]/page.jsx\n(/blog/[slug])"]
     PRIVACY_PG["📄 app/privacy/page.jsx\n(/privacy)"]
-    SITEMAP["🗺️ app/sitemap.js\n(/sitemap.xml)"]
+    NOTFOUND["📄 app/not-found.jsx\n(404)"]
+    SITEMAP["🗺️ app/sitemap.js\n(/sitemap.xml · 16 URLs)"]
     ROBOTS["🗺️ app/robots.js\n(/robots.txt)"]
     API["⚡ app/api/send-email/route.js\n(POST /api/send-email)"]
 
@@ -38,7 +39,7 @@ graph TD
     %% ── Server UI Components ──────────────────────────────────
     HOME_SECS["🧩 Home & Layout Server Components\nHero · Trust · LocalSeo · Services\nAbout · Credentials · PracticalInfo\nTestimonials · Footer"]
     BLOG_UI["🧩 Blog Server Components\nAuthorCard · VideosSection"]
-    SHARED_UI["🧩 Shared Server Components\nBreadcrumbs · JsonLd"]
+    SHARED_UI["🧩 Shared Server Components\nBreadcrumbs · JsonLd · LinkedInIcon"]
 
     %% ── Data & Content Layer ──────────────────────────────────
     DATA["🗂️ data/\nsiteConfig · services (9)\ncredentials · faqs · reviews · videos"]
@@ -46,7 +47,7 @@ graph TD
     PUBLIC["🖼️ public/\nprofile.jpg · og-image.png\nfavicons · site.webmanifest"]
 
     %% ── Pure Logic & Libraries ────────────────────────────────
-    LIB_ASSESS["🔬 lib/assessment.js\n(+ assessment.test.js)"]
+    LIB_ASSESS["🔬 lib/assessment.js\n(+ assessment.test.js · 9 tests)"]
     LIB_CORE["🔧 lib/\nvalidation · whatsapp · emailService\njsonld · blog"]
 
     %% ── npm Packages ──────────────────────────────────────────
@@ -54,12 +55,13 @@ graph TD
     REACT["📦 react & react-dom ^19.2.7"]
     RHF["📦 react-hook-form ^7.83.0"]
     LUCIDE["📦 lucide-react ^1.26.0"]
-    MDX_PKG["📦 next-mdx-remote + gray-matter"]
+    MDX_PKG["📦 next-mdx-remote ^6.0.0\n+ gray-matter ^4.0.3"]
     NODEMAILER["📦 nodemailer ^9.0.3"]
-    TW["🔧 tailwindcss + @tailwindcss/postcss"]
+    TW["🔧 tailwindcss ^4.3.3\n@tailwindcss/postcss · postcss"]
+    OXLINT["🔧 oxlint ^1.71.0"]
 
     %% ── Infrastructure ────────────────────────────────────────
-    VERCEL["☁️ Vercel\n(Edge CDN + Route Handlers)"]
+    VERCEL["☁️ Vercel Production\n(Edge CDN · 301 www->apex · Node 24)"]
     GMAIL["📧 Gmail SMTP\n(nodemailer relay)"]
     WA["💬 WhatsApp\n(wa.me/9779808531814)"]
 
@@ -95,6 +97,7 @@ graph TD
     ABOUT_PG --> HOME_SECS
     ABOUT_PG --> SHARED_UI
     PRIVACY_PG --> SHARED_UI
+    NOTFOUND --> NEXT
 
     BLOG_IDX --> LIB_CORE
     BLOG_IDX --> BLOG_UI
@@ -114,6 +117,8 @@ graph TD
     HOME_SECS --> DATA
     HOME_SECS --> PUBLIC
     HOME_SECS --> LUCIDE
+    HOME_SECS --> SHARED_UI
+    BLOG_UI --> SHARED_UI
 
     NAVBAR --> LUCIDE
     FLOATING_WA --> LIB_CORE
@@ -142,8 +147,8 @@ graph TD
     classDef npm       fill:#0369a1,color:#e0f2fe,stroke:#0284c7
     classDef infra     fill:#92400e,color:#fffbeb,stroke:#b45309
 
-    class NEXTCONF,POSTCSS,CSS config
-    class LAYOUT,HOME,ASSESS_PG,SVC_IDX,SVC_SLUG,ABOUT_PG,BLOG_IDX,BLOG_SLUG,PRIVACY_PG,SITEMAP,ROBOTS,API page
+    class NEXTCONF,POSTCSS,CSS,OXLINT config
+    class LAYOUT,HOME,ASSESS_PG,SVC_IDX,SVC_SLUG,ABOUT_PG,BLOG_IDX,BLOG_SLUG,PRIVACY_PG,NOTFOUND,SITEMAP,ROBOTS,API page
     class NAVBAR,FLOATING_WA,ASSESS_UI,FORM,FAQ client
     class HOME_SECS,BLOG_UI,SHARED_UI server_ui
     class DATA,MDX,PUBLIC data
@@ -165,12 +170,14 @@ graph TD
 | `app/services/[slug]/page.jsx` (×9) | Static SSG (`generateStaticParams`) | `data/services`, `FaqAccordion`, `lib/jsonld`, `lib/whatsapp`, `Breadcrumbs` |
 | `app/about/page.jsx` (`/about`) | Static SSG | `AboutSection`, `CredentialsSection`, `PracticalInfoSection`, `lib/jsonld`, `Breadcrumbs` |
 | `app/blog/page.jsx` (`/blog`) | Static SSG | `lib/blog`, `VideosSection`, `Breadcrumbs`, `JsonLd` |
-| `app/blog/[slug]/page.jsx` | Static SSG (`generateStaticParams`) | `next-mdx-remote/rsc`, `lib/blog`, `AuthorCard`, `lib/jsonld`, `Breadcrumbs` |
+| `app/blog/[slug]/page.jsx` | Static SSG (`generateStaticParams`) | `next-mdx-remote/rsc` (`^6.0.0`), `lib/blog`, `AuthorCard`, `lib/jsonld`, `Breadcrumbs` |
 | `app/privacy/page.jsx` (`/privacy`) | Static SSG | `data/siteConfig`, `Breadcrumbs`, `JsonLd` |
-| `app/sitemap.js` (`/sitemap.xml`) | Dynamic Route | `data/siteConfig`, `data/services`, `lib/blog` |
+| `app/not-found.jsx` | Static 404 | Branded fallback navigation (`Home`, `Services`, `Free Screening`) |
+| `app/sitemap.js` (`/sitemap.xml`) | Dynamic Route | `data/siteConfig`, `data/services`, `lib/blog` (16 URLs indexed in Google Search Console) |
 | `app/robots.js` (`/robots.txt`) | Dynamic Route | `data/siteConfig` |
 | `app/api/send-email/route.js` | Route Handler | `next/server`, `nodemailer`, `lib/validation` |
-| `lib/assessment.js` + `lib/assessment.test.js` | Pure Logic + `node:test` | Zero runtime dependencies (6 mandatory clinical test cases + range validation) |
+| `components/shared/LinkedInIcon.jsx` | Server SVG | Inline LinkedIn SVG icon used by `Footer`, `AboutSection`, `AuthorCard` |
+| `lib/assessment.js` + `lib/assessment.test.js` | Pure Logic + `node:test` | Zero runtime dependencies (6 mandatory clinical test cases + 3 boundary/cut-off suites) |
 
 ---
 
@@ -192,7 +199,7 @@ sequenceDiagram
     else Submit via Email
         Form->>Form: Validate phone, optional email, concern, mode, consent
         Form->>Form: Honeypot check (website field empty?)
-        Form->>LS: Check & record anonymous rate limit (3/hr)
+        Form->>LS: Check anonymous rate limit (3/hr)
         Form->>Svc: sendConsultationEmail(data)
         Svc->>API: POST /api/send-email (JSON, max 16KB)
         API->>API: CORS + 16KB guard + IP 3/hr rate limit
@@ -201,13 +208,20 @@ sequenceDiagram
             API-->>Svc: 429 { error, retryAfter }
             Svc-->>Form: throws RateLimitError(retryAfter)
             Form->>LS: Sync countdown timestamp
-            Form-->>User: Blocked banner + live countdown
-        else Valid request
+            Form-->>User: Blocked banner + live countdown (fields preserved)
+        else Local dev without .env.local SMTP vars
+            API->>API: Log formatted payload to dev terminal
+            API-->>Svc: 200 { success: true, devSimulated: true }
+            Svc-->>Form: resolved
+            Form->>LS: Record successful attempt
+            Form-->>User: Confirmation Card + WhatsApp copy option
+        else Production / Configured SMTP
             API->>GM: sendMail() via Gmail SMTP
             GM-->>API: 250 OK
             API-->>Svc: 200 { success: true }
             Svc-->>Form: resolved
-            Form-->>User: Confirmation banner shown & form reset
+            Form->>LS: Record successful attempt
+            Form-->>User: Confirmation Card + WhatsApp copy option
         end
     end
 ```
@@ -218,14 +232,16 @@ sequenceDiagram
 
 | Layer | Mechanism | Location |
 |---|---|---|
-| Canonical Redirect | Permanent 301/308 `www.neetikayastha.com.np` → `https://neetikayastha.com.np` | `next.config.mjs` `redirects()` |
+| Canonical Redirect | Vercel Edge `301 Moved Permanently` + `next.config.mjs` `redirects()` (`www` → `https://neetikayastha.com.np`) | Vercel Domains + `next.config.mjs` |
 | Transport | `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload` | `next.config.mjs` `headers()` |
 | Clickjacking | `X-Frame-Options: DENY` + CSP `frame-ancestors 'none'` | `next.config.mjs` `headers()` |
 | MIME Sniffing | `X-Content-Type-Options: nosniff` | `next.config.mjs` `headers()` |
-| CSP | Self-hosted fonts (`next/font`), restricted `frame-src` (`google.com`, `youtube-nocookie.com`) | `next.config.mjs` `headers()` |
+| CSP | Self-hosted fonts (`next/font`), strict `script-src` in prod (`'unsafe-eval'` only in dev), restricted `frame-src` (`google.com`, `youtube-nocookie.com`) | `next.config.mjs` `headers()` |
 | API Caching | `Cache-Control: no-store` on `/api/:path*` | `next.config.mjs` `headers()` |
 | Screening Privacy | Zero storage, cookies, network calls, or URL params for `/assessment` | `components/assessment/NutritionAssessment.jsx`, `lib/assessment.js` |
 | Input Validation | Phone (Nepal/E.164), optional email + 200+ disposable domain blocklist, consent | `lib/validation.js` |
 | Anti-Bot & DoS | Honeypot `website` field, 16 KB raw body cap, client & IP 3/hr rate limiting | `ConsultationForm.jsx`, `app/api/send-email/route.js` |
 | Injection Defense | `escHtml()` + concern/mode whitelists + `<` escaping in `JsonLd.jsx` | `app/api/send-email/route.js`, `components/shared/JsonLd.jsx` |
-| Crawler Policy | Disallow `/api/` (all bots + `AdsBot-Google`), allow `Googlebot-Image` | `app/robots.js` |
+| Dependency Security | `next-mdx-remote ^6.0.0` (CVE-2026-0969 patched) | `package.json` |
+| Secret Management | `GMAIL_USER` & `GMAIL_APP_PASSWORD` in Vercel Production/Preview (`.env.example` template for local) | Vercel Dashboard / `.env.local` |
+| Crawler Policy | Disallow `/api/` (all bots + `AdsBot-Google`), allow `Googlebot-Image`, `sitemap.xml` verified (`16` pages) | `app/robots.js`, Google Search Console |
